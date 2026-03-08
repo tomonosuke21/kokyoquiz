@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>政治・経済 用語クイズ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1209;
+    --paper: #f5f0e8;
+    --accent: #c0392b;
+    --gold: #d4a843;
+    --mid: #7a6a55;
+    --light: #e8e0d0;
+    --correct: #27ae60;
+    --wrong: #c0392b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 50%, rgba(192,57,43,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(212,168,67,0.06) 0%, transparent 50%);
+  }
+
+  header {
+    text-align: center;
+    padding: 2.5rem 1rem 1.5rem;
+    border-bottom: 3px double var(--ink);
+    position: relative;
+  }
+
+  header::before, header::after {
+    content: '◆';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    font-size: 1.2rem;
+  }
+  header::before { left: 2rem; }
+  header::after { right: 2rem; }
+
+  .header-subtitle {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--mid);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+  }
+
+  h1 span {
+    color: var(--accent);
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  /* SCREEN MANAGEMENT */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* START SCREEN */
+  .start-card {
+    background: white;
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 6px 6px 0 var(--ink);
+    margin-top: 1rem;
+  }
+
+  .start-card h2 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .start-card p {
+    color: var(--mid);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+  }
+
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+  }
+
+  .chapter-btn {
+    background: var(--light);
+    border: 1.5px solid var(--mid);
+    border-radius: 2px;
+    padding: 0.75rem 1rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  .chapter-btn:hover, .chapter-btn.selected {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+    transform: translate(-2px, -2px);
+    box-shadow: 3px 3px 0 var(--gold);
+  }
+
+  .chapter-btn .ch-num {
+    font-size: 0.65rem;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 0.2rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  .chapter-btn.selected .ch-num { color: var(--gold); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border: 2px solid var(--ink);
+    padding: 0.9rem 2.5rem;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: all 0.15s;
+    border-radius: 2px;
+  }
+
+  .btn-primary:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .btn-primary:active {
+    transform: translate(0, 0);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* QUIZ SCREEN */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--light);
+  }
+
+  .progress-text {
+    font-size: 0.8rem;
+    color: var(--mid);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .score-display {
+    font-size: 0.8rem;
+    color: var(--mid);
+  }
+
+  .score-display span {
+    color: var(--correct);
+    font-weight: 700;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--light);
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    font-weight: 700;
+    border: 1px solid var(--gold);
+    padding: 0.2rem 0.5rem;
+    margin-bottom: 1rem;
+    border-radius: 1px;
+  }
+
+  .question-card {
+    background: white;
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 5px 5px 0 var(--ink);
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-label {
+    font-size: 0.7rem;
+    color: var(--mid);
+    letter-spacing: 0.2em;
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+  }
+
+  .question-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    font-weight: 700;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 500px) {
+    .choices-grid { grid-template-columns: 1fr; }
+  }
+
+  .choice-btn {
+    background: var(--paper);
+    border: 2px solid var(--mid);
+    border-radius: 2px;
+    padding: 1rem 1.2rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    line-height: 1.5;
+    color: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .choice-btn::before {
+    content: attr(data-label);
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: var(--gold);
+    flex-shrink: 0;
+    line-height: 1.4;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+    transform: translate(-2px, -2px);
+    box-shadow: 3px 3px 0 var(--gold);
+  }
+
+  .choice-btn:hover:not(:disabled)::before { color: var(--gold); }
+
+  .choice-btn:disabled { cursor: default; }
+
+  .choice-btn.correct {
+    background: var(--correct);
+    color: white;
+    border-color: var(--correct);
+    box-shadow: 3px 3px 0 #1a6b3c;
+  }
+  .choice-btn.correct::before { color: white; }
+
+  .choice-btn.wrong {
+    background: var(--wrong);
+    color: white;
+    border-color: var(--wrong);
+    box-shadow: 3px 3px 0 #7a1e12;
+  }
+  .choice-btn.wrong::before { color: white; }
+
+  .choice-btn.disabled-other {
+    opacity: 0.4;
+  }
+
+  .feedback-box {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 2px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    animation: fadeIn 0.3s ease;
+    border-left: 4px solid;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .feedback-box.correct-fb {
+    background: #eafaf0;
+    border-color: var(--correct);
+    color: #1a6b3c;
+  }
+
+  .feedback-box.wrong-fb {
+    background: #fdecea;
+    border-color: var(--wrong);
+    color: #7a1e12;
+  }
+
+  .feedback-box strong { font-weight: 700; }
+
+  .next-btn {
+    display: block;
+    width: 100%;
+    margin-top: 1.5rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 1rem;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    box-shadow: 4px 4px 0 var(--mid);
+    transition: all 0.15s;
+    border-radius: 2px;
+    display: none;
+  }
+
+  .next-btn.show {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .next-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--mid);
+  }
+
+  /* RESULT SCREEN */
+  .result-card {
+    background: white;
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 8px 8px 0 var(--ink);
+    margin-top: 1rem;
+    animation: slideIn 0.4s ease;
+  }
+
+  .result-emblem {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+  }
+
+  .result-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    margin-bottom: 0.5rem;
+  }
+
+  .result-score {
+    font-size: 3.5rem;
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1.1;
+    margin: 1rem 0;
+  }
+
+  .result-score small {
+    font-size: 1.2rem;
+    color: var(--mid);
+  }
+
+  .result-rating {
+    display: inline-block;
+    padding: 0.4rem 1.2rem;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-bottom: 1.5rem;
+    border-radius: 2px;
+  }
+
+  .result-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+    background: var(--light);
+    border-radius: 2px;
+  }
+
+  .detail-item { text-align: center; }
+  .detail-num {
+    font-size: 1.8rem;
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 700;
+  }
+  .detail-num.g { color: var(--correct); }
+  .detail-num.r { color: var(--wrong); }
+  .detail-label {
+    font-size: 0.7rem;
+    color: var(--mid);
+    margin-top: 0.2rem;
+    letter-spacing: 0.05em;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-secondary {
+    background: white;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    padding: 0.8rem 1.8rem;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: all 0.15s;
+    border-radius: 2px;
+  }
+
+  .btn-secondary:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  .wrong-review {
+    margin-top: 2rem;
+    text-align: left;
+  }
+
+  .wrong-review h3 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--light);
+    color: var(--accent);
+  }
+
+  .review-item {
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    background: #fdecea;
+    border-left: 3px solid var(--wrong);
+    border-radius: 1px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .review-item .q-text { color: var(--mid); font-size: 0.78rem; }
+  .review-item .a-text { font-weight: 700; color: var(--ink); margin-top: 0.2rem; }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--mid);
+    font-size: 0.75rem;
+    border-top: 1px solid var(--light);
+    margin-top: 2rem;
+    letter-spacing: 0.05em;
+  }
+
+  .mode-toggle {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin: 1rem 0;
+  }
+
+  .mode-btn {
+    padding: 0.5rem 1rem;
+    border: 1.5px solid var(--mid);
+    background: white;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border-radius: 2px;
+    color: var(--mid);
+    transition: all 0.15s;
+  }
+
+  .mode-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .select-all-row {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+  }
+  .select-all-btn {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--mid);
+    background: white;
+    cursor: pointer;
+    border-radius: 2px;
+    color: var(--mid);
+    transition: all 0.1s;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .select-all-btn:hover { background: var(--light); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-subtitle">政治・経済　用語マスター</div>
+  <h1>用語<span>クイズ</span></h1>
+</header>
+
+<!-- START SCREEN -->
+<div class="screen active" id="startScreen">
+  <div class="container">
+    <div class="start-card">
+      <h2>範囲を選んでスタート</h2>
+      <p>各節の用語から出題します。<br>複数の節を同時に選択することができます。</p>
+
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="mode10">10問</button>
+        <button class="mode-btn" id="mode20">20問</button>
+        <button class="mode-btn" id="modeAll">全問</button>
+      </div>
+
+      <div class="select-all-row">
+        <button class="select-all-btn" onclick="selectAllChapters()">すべて選択</button>
+        <button class="select-all-btn" onclick="clearAllChapters()">選択解除</button>
+      </div>
+
+      <div class="chapter-grid" id="chapterGrid"></div>
+
+      <button class="btn-primary" onclick="startQuiz()">クイズスタート ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div class="screen" id="quizScreen">
+  <div class="container">
+    <div class="quiz-header">
+      <div class="progress-text" id="progressText">問題 1 / 10</div>
+      <div class="score-display">正解: <span id="scoreCount">0</span></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="section-tag" id="sectionTag"></div>
+    <div class="question-card">
+      <div class="question-label">次の説明が示す用語は何か？</div>
+      <div class="question-text" id="questionText"></div>
+    </div>
+
+    <div class="choices-grid" id="choicesGrid"></div>
+    <div id="feedbackBox"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">次の問題へ →</button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div class="screen" id="resultScreen">
+  <div class="container">
+    <div class="result-card">
+      <div class="result-emblem" id="resultEmblem">🏆</div>
+      <div class="result-title" id="resultTitle">クイズ終了！</div>
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-rating" id="resultRating"></div>
+      <div class="result-details">
+        <div class="detail-item">
+          <div class="detail-num" id="totalNum"></div>
+          <div class="detail-label">総問題数</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-num g" id="correctNum"></div>
+          <div class="detail-label">正解</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-num r" id="wrongNum"></div>
+          <div class="detail-label">不正解</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="restartSame()">もう一度</button>
+        <button class="btn-secondary" onclick="goToStart()">範囲を変える</button>
+      </div>
+      <div class="wrong-review" id="wrongReview"></div>
+    </div>
+  </div>
+</div>
+
+<footer>第２編 政治・経済 用語クイズ</footer>
+
+<script>
+const CHAPTERS = [
+  {
+    key: 'ch33',
+    label: '第３章 第３節',
+    name: '現代の企業',
+    items: [
+      ['国や地方公共団体が資金を出して運営する企業', '公企業', ['私企業', '株式会社', '持株会社']],
+      ['民間の個人や法人が資金を出して運営する企業', '私企業', ['公企業', '合名会社', '合資会社']],
+      ['株式の発行によって，広く社会から資金を集める会社', '株式会社', ['合名会社', '合資会社', '公企業']],
+      ['無限責任社員だけからなる会社', '合名会社', ['合資会社', '株式会社', '持株会社']],
+      ['無限責任社員と有限責任社員とからなる会社', '合資会社', ['合名会社', '株式会社', '私企業']],
+      ['株式などの自己資本に対して，社債や金融機関からの借り入れなど，返済義務がある負債', '他人資本', ['内部留保', '減価償却費', 'キャピタルゲイン']],
+      ['企業会計上で，建物や機械などの生産設備の費用を一定期間の各期に割りふったもの', '減価償却費', ['内部留保', '他人資本', 'キャピタルゲイン']],
+      ['企業の利潤のうち，将来のための蓄積', '内部留保', ['減価償却費', '他人資本', 'キャピタルゲイン']],
+      ['資本の所有者ではない経営者が，会社の実権を握っていること', '所有（資本）と経営の分離', ['持株会社', 'コングロマリット（複合企業）', '多国籍企業']],
+      ['株価など資産価値の値上がりによって得られる利益', 'キャピタルゲイン', ['内部留保', '他人資本', 'フィランソロピー']],
+      ['コスト削減のため，企業の業務の一部を外部委託すること', 'アウトソーシング', ['持株会社', 'コングロマリット（複合企業）', 'メセナ']],
+      ['事業活動をコントロールするために，他の会社の株式を保有する会社', '持株会社', ['コングロマリット（複合企業）', '多国籍企業', 'アウトソーシング']],
+      ['さまざまな業種の企業の合併・買収などにより，多くの部門に活動をひろげる企業', 'コングロマリット（複合企業）', ['持株会社', '多国籍企業', '社的企業（ソーシャル・ビジネス）']],
+      ['一国内にとどまらず，複数の国にまたがって活動する企業', '多国籍企業', ['持株会社', 'コングロマリット（複合企業）', '公企業']],
+      ['企業による，芸術・文化への支援活動', 'メセナ', ['フィランソロピー', 'CSR', 'アウトソーシング']],
+      ['企業による，人々の生活向上のための社会的貢献活動', 'フィランソロピー', ['メセナ', 'CSR', '社的企業（ソーシャル・ビジネス）']],
+      ['法令遵守，環境保護，労働環境の改善など，企業の社会的責任', 'CSR', ['メセナ', 'フィランソロピー', 'アウトソーシング']],
+      ['環境や福祉，教育などの社会的な課題の解決をその事業の目的とする企業', '社的企業（ソーシャル・ビジネス）', ['持株会社', 'CSR', '多国籍企業']],
+    ]
+  },
+  {
+    key: 'ch34',
+    label: '第３章 第４節',
+    name: '経済成長と景気変動',
+    items: [
+      ['国内で1年間に新しく生み出された付加価値（所得）の総額', 'GDP（国内総生産）', ['GNI（国民総所得）', 'NI（国民所得）', 'GNH（国民総幸福）']],
+      ['国内外を問わず，日本人や日本企業が新しく生み出した付加価値（所得）の合計', 'GNI（国民総所得）', ['GDP（国内総生産）', 'NI（国民所得）', 'グリーンGDP']],
+      ['GNIから固定資本減耗分と間接税を引き，補助金を加えたもの', 'NI（国民所得）', ['GDP（国内総生産）', 'GNI（国民総所得）', '三面等価の原則']],
+      ['生産，分配，支出から見た国民所得の大きさが一致すること', '三面等価の原則', ['NI（国民所得）', 'フロー', 'ストック']],
+      ['ある一定期間における経済活動の量を示した指標', 'フロー', ['ストック', '国富', 'GDP（国内総生産）']],
+      ['ある時点における経済活動の量を示した指標', 'ストック', ['フロー', '国富', 'GDP（国内総生産）']],
+      ['一国全体のストックのうち，住宅などの固定資産，知的財産権などの無形固定資産，土地・地下資源など再生産できない資産，および対外純資産を加えたもの', '国富', ['フロー', 'ストック', 'GNI（国民総所得）']],
+      ['国内純生産から経済活動にともなう環境悪化分を差し引いて算出される指標', 'グリーンGDP', ['GDP（国内総生産）', 'GNI（国民総所得）', 'NI（国民所得）']],
+      ['ブータンで提唱された，公正な社会経済発展，環境保全，文化保存，よい統治の4つの要素で構成された指標', 'GNH（国民総幸福）', ['GDP（国内総生産）', 'NI（国民所得）', 'グリーンGDP']],
+      ['財・サービスの価格の平均的な水準', '物価', ['インフレーション', 'デフレーション', 'フロー']],
+      ['物価が持続的に上昇していくこと', 'インフレーション', ['デフレーション', 'コスト・プッシュ・インフレ', 'ディマンド・プル・インフレ']],
+      ['物価が持続的に下落していくこと', 'デフレーション', ['インフレーション', '恐慌', '物価']],
+      ['インフレーションのうち，原材料費や人件費の上昇によるもの', 'コスト・プッシュ・インフレ', ['ディマンド・プル・インフレ', 'インフレーション', 'デフレーション']],
+      ['インフレーションのうち，需要超過によるもの', 'ディマンド・プル・インフレ', ['コスト・プッシュ・インフレ', 'インフレーション', '恐慌']],
+      ['景気の後退が急激に生じること', '恐慌', ['デフレーション', 'インフレーション', 'ジュグラーの波']],
+      ['企業の在庫投資の変化を原因とする約4年周期の景気変動パターン', 'キチンの波', ['ジュグラーの波', 'クズネツの波', 'コンドラチェフの波']],
+      ['設備投資の変動を原因とする約10年周期の景気変動パターン', 'ジュグラーの波', ['キチンの波', 'クズネツの波', 'コンドラチェフの波']],
+      ['技術革新などを原因とする約50年周期の景気変動パターン', 'コンドラチェフの波', ['ジュグラーの波', 'キチンの波', 'クズネツの波']],
+      ['建築需要の変化によっておこる約20年周期の景気変動パターン', 'クズネツの波', ['ジュグラーの波', 'キチンの波', 'コンドラチェフの波']],
+    ]
+  },
+  {
+    key: 'ch35',
+    label: '第３章 第５節',
+    name: '金融機関の働き',
+    items: [
+      ['通貨の2つの種類のうち，紙幣や硬貨など', '現金通貨', ['預金通貨', 'マネーストック', 'コール市場']],
+      ['通貨の2つの種類のうち，銀行預金など', '預金通貨', ['現金通貨', 'マネーストック', '信用創造']],
+      ['ある時点の，国内（金融機関と中央政府を除く）の通貨量', 'マネーストック', ['現金通貨', '預金通貨', 'コール市場']],
+      ['企業が株式や社債により，証券市場から直接資金を調達すること', '直接金融', ['間接金融', 'コール市場', '信用創造']],
+      ['預貯金などの形で金融機関が集めた資金を家計や企業に貸し出すこと', '間接金融', ['直接金融', 'コール市場', '信用創造']],
+      ['金融機関がごく短期間の準備金の過不足を相互に融通しあう資金市場', 'コール市場', ['間接金融', '直接金融', '信用創造']],
+      ['銀行が，貸付業務を繰り返すことで，当初の預金の何倍もの預金をつくり出すこと', '信用創造', ['コール市場', '間接金融', 'マネーストック']],
+      ['一般の銀行とは別に，政府から独立して通貨や金融の調節をおこなう銀行', '中央銀行', ['コール市場', '公開市場操作（オープン・マーケット・オペレーション）', 'ペイオフ']],
+      ['一国の通貨量が中央銀行の保有する金の量と結びつけられる制度', '金本位制度', ['管理通貨制度', 'ゼロ金利政策', '量的緩和政策']],
+      ['金の保有量にかかわりなく政策的に通貨量を調整できる制度', '管理通貨制度', ['金本位制度', 'ゼロ金利政策', 'ポリシー・ミックス']],
+      ['日本銀行が民間の金融機関を相手に，有価証券を売買することで，金融市場の資金量を調節し，金利を調節する政策', '公開市場操作（オープン・マーケット・オペレーション）', ['ゼロ金利政策', '量的緩和政策', 'ポリシー・ミックス']],
+      ['金融機関どうしが担保なしで短期資金を貸し借りする取引で，期間が翌日までの取引金利', '無担保コールレート', ['ゼロ金利政策', 'コール市場', '量的緩和政策']],
+      ['短期金利である無担保コールレートをおおむね0%に誘導する政策', 'ゼロ金利政策', ['量的緩和政策', '公開市場操作（オープン・マーケット・オペレーション）', 'ポリシー・ミックス']],
+      ['金融政策の誘導目標を金利ではなく日銀当座預金残高におき，その残高が一定額以下にならないようにする政策', '量的緩和政策', ['ゼロ金利政策', 'ポリシー・ミックス', '管理通貨制度']],
+      ['金融政策と財政政策を適切に組み合わせて経済を調整すること', 'ポリシー・ミックス', ['量的緩和政策', 'ゼロ金利政策', 'バーゼル合意']],
+      ['バーゼル銀行監督委員会で，国際的に活動する銀行に対して，自己資本率8%以上の基準を求めた合意', 'バーゼル合意', ['ポリシー・ミックス', 'メガバンク', 'ペイオフ']],
+      ['旧財閥系列の枠をこえた合併により発足した巨大銀行グループ', 'メガバンク', ['バーゼル合意', 'ペイオフ', 'コール市場']],
+      ['金融機関が破たんした場合，1つの金融機関につき預金元本1000万円とその利子までが保護される預金の払い戻し制度', 'ペイオフ', ['メガバンク', 'バーゼル合意', '信用創造']],
+    ]
+  },
+  {
+    key: 'ch36',
+    label: '第３章 第６節',
+    name: '政府の役割と財政・租税',
+    items: [
+      ['政府のおこなう経済活動', '財政', ['累進課税制度', '所得再分配', '一般会計']],
+      ['所得の多い人ほどより高い税率が課される課税制度', '累進課税制度', ['財政', '所得再分配', '逆進性']],
+      ['累進課税制度や社会保障により，国民の所得格差を是正する財政の機能', '所得再分配', ['累進課税制度', '財政', '裁量的財政政策（フィスカルポリシー）']],
+      ['政府が経済を安定させるため，財政操作によって景気を調整すること', '裁量的財政政策（フィスカルポリシー）', ['自動安定化装置（ビルトイン・スタビライザー）', '所得再分配', '財政投融資計画']],
+      ['累進課税制度などのように，経済の状態に応じて自動的に景気が調整されるしくみ', '自動安定化装置（ビルトイン・スタビライザー）', ['裁量的財政政策（フィスカルポリシー）', '財政投融資計画', '一般会計']],
+      ['政府の一般行政にかかわる会計', '一般会計', ['特別会計', '財政投融資計画', '財政']],
+      ['道路整備・保険・年金など特定事業にかかわる会計', '特別会計', ['一般会計', '財政投融資計画', '直接税']],
+      ['「第二の予算」とも呼ばれ，郵便貯金や年金積立金など国が集めた資金を社会資本の整備などに融資する制度', '財政投融資計画', ['一般会計', '特別会計', '建設国債']],
+      ['所得税や法人税のように，税を負担する人と納める人が同一の税', '直接税', ['間接税', '直間比率', '逆進性']],
+      ['消費税のように，税を負担する人と納める人が異なる税', '間接税', ['直接税', '直間比率', '逆進性']],
+      ['税制における直接税と間接税の比率', '直間比率', ['直接税', '間接税', '逆進性']],
+      ['低所得者ほど負担が重くなるという，消費税がもつ性質', '逆進性', ['直接税', '間接税', '累進課税制度']],
+      ['公共事業などの費用をまかなう国債', '建設国債', ['赤字国債（特例国債）', '基礎的財政収支（プライマリー・バランス）', '財政投融資計画']],
+      ['経常的な経費をまかなうために，特例法によって発行される国債', '赤字国債（特例国債）', ['建設国債', '基礎的財政収支（プライマリー・バランス）', '財政投融資計画']],
+      ['国債などを除く税金などの正味の歳入と国債返済のための元利払いを除く歳出の収支', '基礎的財政収支（プライマリー・バランス）', ['建設国債', '赤字国債（特例国債）', '直間比率']],
+    ]
+  },
+  {
+    key: 'ch45',
+    label: '第４章 第５節',
+    name: '労働問題と雇用',
+    items: [
+      ['労働三法のうち，労働条件の最低基準を具体的に決め，労働者を保護することを定めた法律', '労働基準法', ['労働組合法', '労働契約法', '育児・介護休業法']],
+      ['労働三法のうち，労働協約をむすぶ権利を定めた法律', '労働組合法', ['労働基準法', '労働契約法', '不当労働行為']],
+      ['労働組合法で禁止されている，使用者による不当な取り扱いのこと', '不当労働行為', ['斡旋', '調停', '仲裁']],
+      ['労使の主張が対立して当事者だけでは解決できないとき，労働委員会がおこなう調整方法のひとつ（話し合い促進）', '斡旋', ['調停', '仲裁', '不当労働行為']],
+      ['労使の主張が対立して当事者だけでは解決できないとき，労働委員会がおこなう調整方法のひとつ（解決案の提示）', '調停', ['斡旋', '仲裁', '労働審判制度']],
+      ['労使の主張が対立して当事者だけでは解決できないとき，労働委員会がおこなう調整方法のひとつ（強制的解決）', '仲裁', ['斡旋', '調停', '不当労働行為']],
+      ['入社してから定年退職まで同じ企業で雇用される制度', '終身雇用制', ['派遣社員', '契約社員', '同一労働・同一賃金']],
+      ['派遣元企業と労働契約をむすび，他企業に派遣されてそこでの指揮命令のもとで働く社員', '派遣社員', ['契約社員', '終身雇用制', 'サービス残業']],
+      ['給与額や雇用期間など個別の労働契約を企業などとむすび，特定の職種で専門的能力を生かしながら働く常勤の社員', '契約社員', ['派遣社員', '終身雇用制', '労働審判制度']],
+      ['会社と個々の労働者とのあいだで生じたトラブルを，裁判所が迅速かつ適切に解決することをめざした制度', '労働審判制度', ['労働契約法', '育児休業法', '育児・介護休業法']],
+      ['労働契約についての基本的なルールを明らかにし，紛争を未然に防止し，働く人々を保護し，労働関係が安定することを目的として制定された法律', '労働契約法', ['労働審判制度', '育児休業法', '育児・介護休業法']],
+      ['実際に残業労働していても，残業代が支払われず労働時間の統計にもあらわれない残業', 'サービス残業', ['パワー・ハラスメント', 'ワーク・ライフ・バランス', '同一労働・同一賃金']],
+      ['上役が権限や地位を利用して部下に嫌がらせをすること', 'パワー・ハラスメント', ['マタニティ・ハラスメント', 'サービス残業', 'ワーク・ライフ・バランス']],
+      ['仕事と生活の適切な調和', 'ワーク・ライフ・バランス', ['同一労働・同一賃金', 'パワー・ハラスメント', 'サービス残業']],
+      ['正規・非正規や性別にかかわらず，同一の仕事に対しては同一の賃金が支払われるという原則', '同一労働・同一賃金', ['ワーク・ライフ・バランス', '終身雇用制', '労働基準法']],
+      ['出産後の一定期間を，父母のどちらでも育児のために休職できることを定めた法律', '育児休業法', ['育児・介護休業法', '労働契約法', 'マタニティ・ハラスメント']],
+      ['育児休業法を改正し，介護を必要とする家族を持つ労働者にも休業を認める内容などを追加した法律', '育児・介護休業法', ['育児休業法', '労働契約法', '労働基準法']],
+      ['妊娠や出産をした女性に対する職場での嫌がらせ', 'マタニティ・ハラスメント', ['パワー・ハラスメント', 'ワーク・ライフ・バランス', 'サービス残業']],
+    ]
+  },
+  {
+    key: 'ch46',
+    label: '第４章 第６節',
+    name: '社会保障',
+    items: [
+      ['世界初の公的扶助制度ともいわれるイギリスの法律', '（エリザベス）救貧法', ['ベバリッジ報告', '国民皆保険・国民皆年金', 'ビスマルク']],
+      ['労働者に対する初の社会保障制度を導入したドイツの宰相', 'ビスマルク', ['（エリザベス）救貧法', 'ベバリッジ報告', 'ノーマライゼーション']],
+      ['イギリスの社会保障制度の基礎となった1942年の報告書', 'ベバリッジ報告', ['（エリザベス）救貧法', 'ビスマルク', 'GNH（国民総幸福）']],
+      ['1958年の国民健康保険法改正と1959年の国民年金法制定により日本で実現したこと', '国民皆保険・国民皆年金', ['医療（健康）保険', '年金保険', 'ベバリッジ報告']],
+      ['日本の社会保険の中核をなす5つのうち，医療に関わるもの', '医療（健康）保険', ['年金保険', '雇用保険', '労災保険']],
+      ['日本の社会保険の中核をなす5つのうち，老後の所得保障に関わるもの', '年金保険', ['医療（健康）保険', '雇用保険', '介護保険']],
+      ['日本の社会保険の中核をなす5つのうち，失業した場合に関わるもの', '雇用保険', ['労災保険', '介護保険', '医療（健康）保険']],
+      ['日本の社会保険の中核をなす5つのうち，業務上の事故に関わるもの', '労災保険', ['雇用保険', '介護保険', '年金保険']],
+      ['日本の社会保険の中核をなす5つのうち，高齢者の介護に関わるもの', '介護保険', ['労災保険', '雇用保険', '年金保険']],
+      ['日本の社会保障制度のうち，貧困で生活が困難な人に最低限の生活を保障するために，生活保護法にもとづいて，生活費，教育費，住居費などを援助するもの', '公的扶助', ['ノーマライゼーション', 'セーフティネット（安全網）', 'ワーキングプア']],
+      ['15〜49歳までの女性の年齢別出生率を合計したもの', '合計特殊出生率', ['デイサービス', 'ノーマライゼーション', 'ユニバーサル・デザイン']],
+      ['支援や介護を必要とする在宅高齢者に，日帰りの介護サービスをおこなうこと', 'デイサービス', ['公的扶助', '合計特殊出生率', '賦課方式']],
+      ['年金給付費用を，現役世代のその年の保険料でまかなう制度', '賦課方式', ['積立方式', 'デイサービス', '合計特殊出生率']],
+      ['被保険者みずからが年金受給費用を在職期間中に積み立てる制度', '積立方式', ['賦課方式', '公的扶助', 'デイサービス']],
+      ['高齢者やハンディキャップをもった人たちが，健常者とともに社会に参加してともに生活できるようにすべきだとする考え方', 'ノーマライゼーション', ['ユニバーサル・デザイン', 'セーフティネット（安全網）', 'ワーキングプア']],
+      ['健常者・障がい者を問わず，すべての人が使えるように設計されたデザイン', 'ユニバーサル・デザイン', ['ノーマライゼーション', 'セーフティネット（安全網）', '障害者雇用促進法']],
+      ['法定雇用率を定め，障がい者の雇用を促進するために制定された法律', '障害者雇用促進法', ['ユニバーサル・デザイン', 'ノーマライゼーション', '育児・介護休業法']],
+      ['働いているにもかかわらず，日常生活の維持が困難な状況に置かれる低所得層', 'ワーキングプア', ['セーフティネット（安全網）', 'デイサービス', '公的扶助']],
+      ['貧困に陥っても，最低限の生活ができるように保障するしくみ', 'セーフティネット（安全網）', ['ワーキングプア', 'ノーマライゼーション', '公的扶助']],
+    ]
+  },
+  {
+    key: 'ch51',
+    label: '第５章 第１節',
+    name: '国際社会における政治と法',
+    items: [
+      ['主権国家からなる国際社会の原型をつくった条約', 'ウェストファリア条約', ['不戦条約', '国際連合憲章', '国際慣習法']],
+      ['国家が国益を実現するために，国力を用いて関係国の行動を制御するといった政治のあり方', '権力政治（パワー・ポリティクス）', ['勢力均衡（バランス・オブ・パワー）政策', '国際法', '不戦条約']],
+      ['国家相互の関係を規律する法の名称', '国際法', ['国際慣習法', '国際連合憲章', 'ウェストファリア条約']],
+      ['国際法の理論的基礎を築いたオランダの法学者', 'グロティウス', ['国際法', '国際慣習法', 'ウェストファリア条約']],
+      ['国際法のうち，国家間の慣行が法と認められたもの', '国際慣習法', ['国際法', '不戦条約', 'ウェストファリア条約']],
+      ['1928年に結ばれた，国際紛争を解決する手段としての戦争を禁止した条約', '不戦条約', ['ウェストファリア条約', '国際連合憲章', '国際慣習法']],
+      ['武力による威嚇および武力の行使を明示的に禁止した憲章', '国際連合憲章', ['不戦条約', 'ウェストファリア条約', '国際法']],
+      ['国家間の紛争に関して判決を下すほか，国際連合とその専門機関からの要請を受けて法律問題について勧告的意見を出す権限をもつ国際裁判所', '国際司法裁判所（ICJ）', ['国際刑事裁判所（ICC）', '国際連合憲章', '国際慣習法']],
+      ['集団殺害などを犯した者を捜査・訴追・処罰する常設の国際裁判所', '国際刑事裁判所（ICC）', ['国際司法裁判所（ICJ）', '国際連合憲章', '不戦条約']],
+      ['どの国も領有していない地域を，領有の意思をもって実効的に占有することによって自国の領域とすることができるとする法理論', '無主地の先占', ['国際慣習法', '国際法', '排他的経済水域']],
+      ['国連海洋法条約で定められた領海は基線から何海里以内か', '12海里', ['3海里', '200海里', '24海里']],
+      ['国連海洋法条約で定められた，沿岸国の天然資源開発のための主権的権利が認められる水域の名称', '排他的経済水域', ['無主地の先占', '国際法', '国際慣習法']],
+      ['排他的経済水域は，基線から何海里以内か', '200海里', ['12海里', '50海里', '100海里']],
+    ]
+  },
+  {
+    key: 'ch52',
+    label: '第５章 第２節',
+    name: '国家安全保障と国際連合',
+    items: [
+      ['共同防衛の約束を通じて結びついた国家集団', '同盟', ['勢力均衡（バランス・オブ・パワー）政策', '集団安全保障', '国際連合（国連）']],
+      ['利害を異にする特定の国あるいはそれが形成する同盟に対抗して，軍備の拡大を通じて国力の増強をはかったり，同盟の形成を通じて国力の結集をはかったりする政策', '勢力均衡（バランス・オブ・パワー）政策', ['同盟', '集団安全保障', '国際連盟']],
+      ['第一次世界大戦後，アメリカのウィルソン大統領が提唱した平和14か条にもとづいて創設された国際組織', '国際連盟', ['国際連合（国連）', '集団安全保障', '安全保障理事会（安保理）']],
+      ['国際連盟において試みられた，それぞれの加盟国が武力の不行使と，平和を乱す国家に対する制裁を約束する安全保障体制', '集団安全保障', ['同盟', '勢力均衡（バランス・オブ・パワー）政策', '多国籍軍']],
+      ['第二次世界大戦の連合国を中核として1945年に設立された新しい国際組織', '国際連合（国連）', ['国際連盟', '安全保障理事会（安保理）', '集団安全保障']],
+      ['国際平和・安全の維持に主要な責任を負い，平和に対する脅威を認定する権限と，強制措置について決定する権限をもつ国際連合の機関', '安全保障理事会（安保理）', ['国際連合（国連）', '緊急特別総会', '多国籍軍']],
+      ['安全保障理事会を構成する5つの常任理事国のうち，アメリカ，イギリス，中国を除く2つ（フランス）', 'フランス', ['ロシア', '日本', 'ドイツ']],
+      ['安全保障理事会を構成する5つの常任理事国のうち，アメリカ，イギリス，中国を除く2つ（ロシア）', 'ロシア', ['フランス', '日本', 'インド']],
+      ['すべての常任理事国がもつ，安全保障理事会の決議の成立を阻止する権限', '拒否権', ['大国一致の原則', '集団安全保障', '多国籍軍']],
+      ['すべての常任理事国が賛成しないと重要事項の決定がなされないという原則', '大国一致の原則', ['拒否権', '集団安全保障', '勢力均衡（バランス・オブ・パワー）政策']],
+      ['安全保障理事会が常任理事国の拒否権の行使のために機能しなくなった時に，総会が強制措置をとることについて勧告できることを定めた決議', '「平和のための結集」決議', ['緊急特別総会', '多国籍軍', '平和維持活動（PKO）']],
+      ['「平和のための結集」決議に関連し，勧告をおこなうために招集される総会名', '緊急特別総会', ['「平和のための結集」決議', '多国籍軍', '平和維持活動（PKO）']],
+      ['安全保障理事会の決議にもとづいて紛争地域に派遣される軍の名称', '多国籍軍', ['平和維持活動（PKO）', '緊急特別総会', '国際連合（国連）']],
+      ['国際連合の安全保障体制を補完する便宜的措置として生まれた，中立的で非強制的な紛争処理方式', '平和維持活動（PKO）', ['多国籍軍', '集団安全保障', '緊急特別総会']],
+      ['紛争，人権侵害，貧困，感染症，テロ，環境破壊など，人間の生存や尊厳を脅かす存在のない状態を確保する試みとして提唱された概念', '人間の安全保障', ['集団安全保障', '平和維持活動（PKO）', '「平和のための結集」決議']],
+    ]
+  },
+  {
+    key: 'ch61',
+    label: '第６章 第１節',
+    name: '国際経済のしくみ',
+    items: [
+      ['国際分業が当事国双方に利益をもたらすとして，自由貿易を主張したイギリスの経済学者', 'リカード', ['リスト', '比較生産費説', '関税']],
+      ['リカードが提唱した，自由貿易を主張する理論の名称', '比較生産費説', ['リカード', 'リスト', '垂直貿易']],
+      ['「幼稚産業保護論」を提唱したドイツの経済学者', 'リスト', ['リカード', '比較生産費説', '関税']],
+      ['輸入制限の方法のひとつで，輸入品にかけられる税金のこと', '関税', ['リスト', '水平貿易', '垂直貿易']],
+      ['一方が一次産品を，また他方が製造業品を輸出入しあうような貿易類型', '垂直貿易', ['水平貿易', '国際収支', '経常収支']],
+      ['製造業品を双方向に輸出入するような貿易類型', '水平貿易', ['垂直貿易', '経常収支', '国際収支']],
+      ['輸出入や国際的な資金移動など，特定期間（おもに1年間）におこなわれた一国の国際的な経済取引を，貨幣額で表示したもの', '国際収支', ['経常収支', '為替', '外国為替相場（為替レート）']],
+      ['国際収支のうち，財・サービスなどの取引を示したもの', '経常収支', ['国際収支', '為替', '水平貿易']],
+      ['遠隔地間で債権と債務を決済するしくみ', '為替', ['外国為替相場（為替レート）', '経常収支', '国際収支']],
+      ['自国通貨と外国通貨との交換比率', '外国為替相場（為替レート）', ['為替', '円高', '経常収支']],
+      ['ドルに対する円の価値が上がっている状態', '円高', ['外国為替相場（為替レート）', '為替', '経常収支']],
+    ]
+  },
+];
+
+// State
+let selectedChapters = [];
+let questionMode = 10;
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+let wrongItems = [];
+let savedChapters = [];
+
+function initChapterGrid() {
+  const grid = document.getElementById('chapterGrid');
+  grid.innerHTML = '';
+  CHAPTERS.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'chapter-btn';
+    btn.dataset.key = ch.key;
+    btn.innerHTML = `<span class="ch-num">${ch.label}</span>${ch.name}`;
+    btn.onclick = () => toggleChapter(ch.key, btn);
+    grid.appendChild(btn);
+  });
+}
+
+function toggleChapter(key, btn) {
+  const idx = selectedChapters.indexOf(key);
+  if (idx === -1) {
+    selectedChapters.push(key);
+    btn.classList.add('selected');
+  } else {
+    selectedChapters.splice(idx, 1);
+    btn.classList.remove('selected');
+  }
+}
+
+function selectAllChapters() {
+  selectedChapters = CHAPTERS.map(c => c.key);
+  document.querySelectorAll('.chapter-btn').forEach(b => b.classList.add('selected'));
+}
+
+function clearAllChapters() {
+  selectedChapters = [];
+  document.querySelectorAll('.chapter-btn').forEach(b => b.classList.remove('selected'));
+}
+
+// Mode buttons
+document.getElementById('mode10').onclick = function() {
+  questionMode = 10;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  this.classList.add('active');
+};
+document.getElementById('mode20').onclick = function() {
+  questionMode = 20;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  this.classList.add('active');
+};
+document.getElementById('modeAll').onclick = function() {
+  questionMode = 0;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  this.classList.add('active');
+};
+
+function buildQuestions() {
+  let pool = [];
+  const allAnswers = CHAPTERS.flatMap(ch => ch.items.map(it => it[1]));
+  
+  CHAPTERS.forEach(ch => {
+    if (!selectedChapters.includes(ch.key)) return;
+    ch.items.forEach(item => {
+      const [q, correct, wrongs] = item;
+      // Fill choices with shuffled wrong answers (ensure 4 choices)
+      let wrongPool = [...wrongs];
+      // Add random answers from allAnswers if needed
+      while (wrongPool.length < 3) {
+        const r = allAnswers[Math.floor(Math.random() * allAnswers.length)];
+        if (r !== correct && !wrongPool.includes(r)) wrongPool.push(r);
+      }
+      wrongPool = wrongPool.slice(0, 3);
+      const choices = shuffle([correct, ...wrongPool]);
+      pool.push({ q, correct, choices, chapter: ch.name, label: ch.label });
+    });
+  });
+
+  pool = shuffle(pool);
+  if (questionMode > 0) pool = pool.slice(0, questionMode);
+  return pool;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (selectedChapters.length === 0) {
+    alert('節を1つ以上選んでください。');
+    return;
+  }
+  savedChapters = [...selectedChapters];
+  questions = buildQuestions();
+  if (questions.length === 0) {
+    alert('問題が見つかりません。');
+    return;
+  }
+  current = 0; score = 0; answered = false; wrongItems = [];
+  showScreen('quizScreen');
+  renderQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const total = questions.length;
+  answered = false;
+
+  document.getElementById('progressText').textContent = `問題 ${current + 1} / ${total}`;
+  document.getElementById('scoreCount').textContent = score;
+  document.getElementById('progressFill').style.width = `${(current / total) * 100}%`;
+  document.getElementById('sectionTag').textContent = `${q.label} ${q.chapter}`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('feedbackBox').innerHTML = '';
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.className = 'next-btn';
+  nextBtn.textContent = current + 1 < total ? '次の問題へ →' : '結果を見る';
+
+  const labels = ['Ａ', 'Ｂ', 'Ｃ', 'Ｄ'];
+  const grid = document.getElementById('choicesGrid');
+  grid.innerHTML = '';
+
+  q.choices.forEach((choice, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.dataset.label = labels[i];
+    btn.textContent = choice;
+    btn.onclick = () => selectAnswer(choice, btn, q);
+    grid.appendChild(btn);
+  });
+}
+
+function selectAnswer(choice, btn, q) {
+  if (answered) return;
+  answered = true;
+
+  const allBtns = document.querySelectorAll('.choice-btn');
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q.correct) {
+      b.classList.add('correct');
+    } else if (b === btn && choice !== q.correct) {
+      b.classList.add('wrong');
+    } else {
+      b.classList.add('disabled-other');
+    }
+  });
+
+  const fb = document.getElementById('feedbackBox');
+  if (choice === q.correct) {
+    score++;
+    document.getElementById('scoreCount').textContent = score;
+    fb.innerHTML = `<div class="feedback-box correct-fb">✓ 正解！　<strong>${q.correct}</strong></div>`;
+  } else {
+    wrongItems.push(q);
+    fb.innerHTML = `<div class="feedback-box wrong-fb">✗ 不正解。正解は <strong>${q.correct}</strong> でした。</div>`;
+  }
+
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+    window.scrollTo(0, 0);
+  }
+}
+
+function showResult() {
+  showScreen('resultScreen');
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+
+  let emblem = '📚', title = '引き続き頑張ろう！', rating = 'KEEP STUDYING';
+  if (pct >= 90) { emblem = '🏆'; title = '素晴らしい！完璧に近い！'; rating = 'EXCELLENT'; }
+  else if (pct >= 70) { emblem = '🎯'; title = 'よく出来ました！'; rating = 'GOOD JOB'; }
+  else if (pct >= 50) { emblem = '📖'; title = 'あと一息！'; rating = 'KEEP GOING'; }
+
+  document.getElementById('resultEmblem').textContent = emblem;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultScore').innerHTML = `${pct}<small>%</small>`;
+  document.getElementById('resultRating').textContent = rating;
+  document.getElementById('totalNum').textContent = total;
+  document.getElementById('correctNum').textContent = score;
+  document.getElementById('wrongNum').textContent = total - score;
+
+  const reviewDiv = document.getElementById('wrongReview');
+  if (wrongItems.length > 0) {
+    reviewDiv.innerHTML = `<h3>復習リスト（${wrongItems.length}問）</h3>`;
+    wrongItems.forEach(item => {
+      reviewDiv.innerHTML += `
+        <div class="review-item">
+          <div class="q-text">${item.q}</div>
+          <div class="a-text">→ ${item.correct}</div>
+        </div>`;
+    });
+  } else {
+    reviewDiv.innerHTML = '<h3>全問正解！おめでとうございます 🎉</h3>';
+  }
+}
+
+function restartSame() {
+  selectedChapters = [...savedChapters];
+  startQuiz();
+}
+
+function goToStart() {
+  showScreen('startScreen');
+  // Restore selection state
+  document.querySelectorAll('.chapter-btn').forEach(b => {
+    if (savedChapters.includes(b.dataset.key)) {
+      b.classList.add('selected');
+    } else {
+      b.classList.remove('selected');
+    }
+  });
+  selectedChapters = [...savedChapters];
+}
+
+// Init
+initChapterGrid();
+</script>
+</body>
+</html>
